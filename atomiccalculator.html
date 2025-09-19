@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atomic Formula - Advanced Chemistry Toolkit</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --alkali-metal: #ff9999;
+            --alkaline-earth: #ffb366;
+            --transition: #ffcc99;
+            --basic-metal: #ffff99;
+            --semimetal: #ccff99;
+            --nonmetal: #99ff99;
+            --halogen: #99ffff;
+            --noble-gas: #cc99ff;
+            --lanthanide: #ff99cc;
+            --actinide: #ff99ff;
+            --unknown: #cccccc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: var(--light);
+            min-height: 100vh;
+            padding-bottom: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .splash-logo {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+            color: white;
+        }
+
+        .splash-title {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        .splash-subtitle {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        .splash-loader {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(transparent, var(--secondary));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #fff 0);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #fff 0);
+            animation: rotate 1.5s linear infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(1turn); }
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Periodic Table Styles */
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 4px;
+            margin-top: 20px;
+        }
+
+        .element {
+            aspect-ratio: 1/1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 0.7rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .element:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            z-index: 10;
+        }
+
+        .element .number {
+            font-size: 0.6rem;
+            position: absolute;
+            top: 4px;
+            left: 4px;
+        }
+
+        .element .symbol {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+
+        .element .name {
+            font-size: 0.5rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .element .mass {
+            font-size: 0.5rem;
+            margin-top: 2px;
+            display: none;
+        }
+
+        .element-detail {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        /* Calculator Styles */
+        .calculator {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input, select, button, textarea {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--dark);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.5);
+        }
+
+        button {
+            background: var(--secondary);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-calculate {
+            background: var(--success);
+        }
+
+        .btn-calculate:hover {
+            background: #27ae60;
+        }
+
+        .reaction-result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            min-height: 100px;
+            transition: all 0.3s ease;
+        }
+
+        /* Visualization Styles */
+        .visualization {
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .molecule {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .atom {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            position: relative;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .bond {
+            height: 8px;
+            width: 40px;
+            background: white;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .element {
+                font-size: 0.6rem;
+            }
+            
+            .element .symbol {
+                font-size: 0.8rem;
+            }
+            
+            input, select, button, textarea {
+                padding: 10px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .splash-title {
+                font-size: 2.5rem;
+            }
+            
+            .splash-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .tabs {
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+            
+            .card-title {
+                font-size: 1.3rem;
+            }
+            
+            .periodic-table {
+                grid-template-columns: repeat(9, 1fr);
+                gap: 3px;
+            }
+            
+            .visualization {
+                height: 200px;
+            }
+            
+            .atom {
+                width: 40px;
+                height: 40px;
+                font-size: 0.8rem;
+            }
+            
+            .bond {
+                width: 20px;
+                height: 6px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 10px 0;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            header p {
+                font-size: 1rem;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .periodic-table {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            
+            .tab {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .splash-title {
+                font-size: 2rem;
+            }
+            
+            .splash-subtitle {
+                font-size: 1rem;
+            }
+            
+            .splash-logo {
+                font-size: 4rem;
+            }
+        }
+
+        /* Chemistry background pattern */
+        .chemistry-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.1;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.3) 1px, transparent 1px);
+            background-size: 200px 200px, 300px 300px, 400px 400px;
+        }
+
+        /* Mobile menu */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 100;
+            background: var(--secondary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 900px) {
+            .mobile-menu-btn {
+                display: flex;
+            }
+            
+            .tabs {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 80%;
+                height: 100%;
+                background: var(--primary);
+                flex-direction: column;
+                z-index: 90;
+                padding: 70px 20px 20px;
+                transition: left 0.3s ease;
+            }
+            
+            .tabs.active {
+                left: 0;
+            }
+            
+            .tab {
+                width: 100%;
+                text-align: left;
+                border-radius: 5px;
+            }
+            
+            .overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 80;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.3s ease;
+            }
+            
+            .overlay.active {
+                opacity: 1;
+                pointer-events: all;
+            }
+        }
+
+        /* New elements for additional functionality */
+        .history-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .compound-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .compound-item {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .compound-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding-left: 40px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--dark);
+        }
+
+        .settings-panel {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-right: 10px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chemistry-pattern"></div>
+    
+    <!-- Mobile Menu Button -->
+    <div class="mobile-menu-btn" id="mobile-menu-btn">
+        <i class="fas fa-bars"></i>
+    </div>
+    
+    <!-- Overlay for mobile menu -->
+    <div class="overlay" id="overlay"></div>
+    
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-logo">
+            <i class="fas fa-atom"></i>
+        </div>
+        <h1 class="splash-title">Atomic Formula</h1>
+        <p class="splash-subtitle">Advanced Chemistry Toolkit</p>
+        <div class="splash-loader"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-atom"></i> Atomic Formula</h1>
+            <p>Advanced Chemistry Toolkit with Interactive Periodic Table and Reaction Calculator</p>
+        </header>
+
+        <div class="tabs" id="tabs">
+            <div class="tab active" data-tab="periodic-table">Periodic Table</div>
+            <div class="tab" data-tab="reaction-calculator">Reaction Calculator</div>
+            <div class="tab" data-tab="molar-mass">Molar Mass Calculator</div>
+            <div class="tab" data-tab="visualization">Molecular Visualization</div>
+            <div class="tab" data-tab="stoichiometry">Stoichiometry</div>
+            <div class="tab" data-tab="common-compounds">Common Compounds</div>
+            <div class="tab" data-tab="settings">Settings</div>
+        </div>
+
+        <div class="app-container">
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-table"></i>
+                    <span>Interactive Periodic Table</span>
+                </div>
+                <div class="tab-content active" id="periodic-table-content">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="element-search" placeholder="Search elements...">
+                    </div>
+                    <div class="periodic-table" id="periodic-table">
+                        <!-- Elements will be generated by JavaScript -->
+                    </div>
+                    <div class="element-detail" id="element-detail">
+                        <p>Select an element to view details</p>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="reaction-calculator-content">
+                    <div class="calculator">
+                        <div class="input-group">
+                            <input type="text" id="reactants" placeholder="Reactants (e.g., H2 + O2)">
+                            <input type="text" id="products" placeholder="Products (e.g., H2O)">
+                        </div>
+                        <button class="btn-calculate" id="balance-btn">
+                            <i class="fas fa-calculator"></i> Balance Equation
+                        </button>
+                        <div class="reaction-result" id="reaction-result">
+                            <p>Enter a reaction to balance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="molar-mass-content">
+                    <div class="calculator">
+                        <div class="input-group">
+                            <input type="text" id="compound-input" placeholder="Enter compound (e.g., H2SO4)">
+                            <button id="calculate-molar-mass">
+                                <i class="fas fa-weight"></i> Calculate
+                            </button>
+                        </div>
+                        <div class="reaction-result" id="molar-mass-result">
+                            <p>Molar mass will be displayed here</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="visualization-content">
+                    <div class="visualization">
+                        <div class="molecule" id="molecule-vis">
+                            <div class="atom" style="background-color: var(--nonmetal);">H</div>
+                            <div class="bond"></div>
+                            <div class="atom" style="background-color: var(--halogen);">Cl</div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="molecule-input" placeholder="Enter molecule (e.g., H2O)">
+                        <button id="visualize-btn">
+                            <i class="fas fa-eye"></i> Visualize
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="stoichiometry-content">
+                    <div class="calculator">
+                        <div class="input-group">
+                            <input type="text" id="stoich-reactants" placeholder="Reactants (e.g., H2 + O2)">
+                            <input type="text" id="stoich-products" placeholder="Products (e.g., H2O)">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="given-compound" placeholder="Given compound (e.g., H2)">
+                            <input type="number" id="given-mass" placeholder="Mass (g)">
+                        </div>
+                        <button class="btn-calculate" id="calculate-stoichiometry">
+                            <i class="fas fa-calculator"></i> Calculate
+                        </button>
+                        <div class="reaction-result" id="stoichiometry-result">
+                            <p>Results will be shown here</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="common-compounds-content">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="compound-search" placeholder="Search compounds...">
+                    </div>
+                    <div class="compound-list" id="compound-list">
+                        <div class="compound-item" data-formula="H2O">Water (H₂O)</div>
+                        <div class="compound-item" data-formula="CO2">Carbon Dioxide (CO₂)</div>
+                        <div class="compound-item" data-formula="NaCl">Sodium Chloride (NaCl)</div>
+                        <div class="compound-item" data-formula="C6H12O6">Glucose (C₆H₁₂O₆)</div>
+                        <div class="compound-item" data-formula="CH4">Methane (CH₄)</div>
+                        <div class="compound-item" data-formula="NH3">Ammonia (NH₃)</div>
+                        <div class="compound-item" data-formula="H2SO4">Sulfuric Acid (H₂SO₄)</div>
+                        <div class="compound-item" data-formula="CaCO3">Calcium Carbonate (CaCO₃)</div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="settings-content">
+                    <div class="settings-panel">
+                        <h3>App Settings</h3>
+                        <div class="setting-item">
+                            <span>Dark Mode</span>
+                            <label class="switch">
+                                <input type="checkbox" id="dark-mode">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <span>Animation Effects</span>
+                            <label class="switch">
+                                <input type="checkbox" id="animations" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <span>Detailed Results</span>
+                            <label class="switch">
+                                <input type="checkbox" id="detailed-results" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-panel">
+                        <h3>Data & History</h3>
+                        <button id="clear-history">
+                            <i class="fas fa-trash"></i> Clear History
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-flask"></i>
+                    <span>Chemical Properties Calculator</span>
+                </div>
+                <div class="calculator">
+                    <div class="input-group">
+                        <select id="property-type">
+                            <option value="stoichiometry">Stoichiometry</option>
+                            <option value="concentration">Concentration</option>
+                            <option value="ph">pH Calculation</option>
+                            <option value="thermochemistry">Thermochemistry</option>
+                        </select>
+                    </div>
+
+                    <div id="stoichiometry-inputs">
+                        <div class="input-group">
+                            <input type="text" placeholder="Compound (e.g., NaCl)" id="stoich-compound">
+                            <input type="number" placeholder="Mass (g)" id="stoich-mass">
+                        </div>
+                        <button id="calculate-moles">
+                            <i class="fas fa-vial"></i> Calculate Moles
+                        </button>
+                    </div>
+
+                    <div class="reaction-result" id="calculation-result">
+                        <p>Results will be shown here</p>
+                    </div>
+                </div>
+
+                <div class="card-title" style="margin-top: 20px;">
+                    <i class="fas fa-history"></i>
+                    <span>Recent Calculations</span>
+                </div>
+                <div id="history">
+                    <p>Your calculation history will appear here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Element data
+        const elements = [
+            { symbol: "H", name: "Hydrogen", number: 1, mass: 1.008, category: "nonmetal" },
+            { symbol: "He", name: "Helium", number: 2, mass: 4.0026, category: "noble-gas" },
+            { symbol: "Li", name: "Lithium", number: 3, mass: 6.94, category: "alkali-metal" },
+            { symbol: "Be", name: "Beryllium", number: 4, mass: 9.0122, category: "alkaline-earth" },
+            { symbol: "B", name: "Boron", number: 5, mass: 10.81, category: "semimetal" },
+            { symbol: "C", name: "Carbon", number: 6, mass: 12.011, category: "nonmetal" },
+            { symbol: "N", name: "Nitrogen", number: 7, mass: 14.007, category: "nonmetal" },
+            { symbol: "O", name: "Oxygen", number: 8, mass: 15.999, category: "nonmetal" },
+            { symbol: "F", name: "Fluorine", number: 9, mass: 18.998, category: "halogen" },
+            { symbol: "Ne", name: "Neon", number: 10, mass: 20.180, category: "noble-gas" },
+            { symbol: "Na", name: "Sodium", number: 11, mass: 22.990, category: "alkali-metal" },
+            { symbol: "Mg", name: "Magnesium", number: 12, mass: 24.305, category: "alkaline-earth" },
+            { symbol: "Al", name: "Aluminum", number: 13, mass: 26.982, category: "basic-metal" },
+            { symbol: "Si", name: "Silicon", number: 14, mass: 28.085, category: "semimetal" },
+            { symbol: "P", name: "Phosphorus", number: 15, mass: 30.974, category: "nonmetal" },
+            { symbol: "S", name: "Sulfur", number: 16, mass: 32.06, category: "nonmetal" },
+            { symbol: "Cl", name: "Chlorine", number: 17, mass: 35.45, category: "halogen" },
+            { symbol: "Ar", name: "Argon", number: 18, mass: 39.95, category: "noble-gas" },
+            { symbol: "K", name: "Potassium", number: 19, mass: 39.098, category: "alkali-metal" },
+            { symbol: "Ca", name: "Calcium", number: 20, mass: 40.078, category: "alkaline-earth" },
+            // Additional elements would be added in a real application
+        ];
+
+        // Initialize the periodic table
+        function initPeriodicTable() {
+            const table = document.getElementById('periodic-table');
+            
+            // Create empty cells for the entire periodic table layout
+            for (let i = 0; i < 118; i++) {
+                const element = elements.find(el => el.number === i+1);
+                const cell = document.createElement('div');
+                
+                if (element) {
+                    cell.className = `element ${element.category}`;
+                    cell.innerHTML = `
+                        <div class="number">${element.number}</div>
+                        <div class="symbol">${element.symbol}</div>
+                        <div class="name">${element.name}</div>
+                        <div class="mass">${element.mass}</div>
+                    `;
+                    cell.style.backgroundColor = `var(--${element.category})`;
+                    cell.addEventListener('click', () => showElementDetails(element));
+                    cell.setAttribute('data-name', element.name.toLowerCase());
+                    cell.setAttribute('data-symbol', element.symbol.toLowerCase());
+                } else {
+                    cell.className = 'element empty';
+                }
+                
+                table.appendChild(cell);
+            }
+        }
+
+        // Show element details
+        function showElementDetails(element) {
+            const detailDiv = document.getElementById('element-detail');
+            detailDiv.innerHTML = `
+                <h3>${element.name} (${element.symbol})</h3>
+                <p>Atomic Number: ${element.number}</p>
+                <p>Atomic Mass: ${element.mass} g/mol</p>
+                <p>Category: ${element.category}</p>
+                <p>Electron Configuration: 1s${element.number > 2 ? '²' : '¹'}${element.number > 2 ? ` 2s${element.number > 4 ? '²' : '¹'}` : ''}${element.number > 4 ? ` 2p${element.number > 5 ? element.number > 6 ? element.number > 7 ? element.number > 8 ? element.number > 10 ? '⁶' : '⁵' : '⁴' : '³' : '²' : '¹'}` : ''}</p>
+            `;
+            
+            // Add animation
+            detailDiv.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                detailDiv.style.transform = 'scale(1)';
+            }, 100);
+            
+            // Add to history
+            addToHistory(`Viewed ${element.name} details`);
+        }
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Show corresponding content
+                const tabName = tab.getAttribute('data-tab');
+                document.getElementById(`${tabName}-content`).classList.add('active');
+                
+                // Close mobile menu if open
+                document.getElementById('tabs').classList.remove('active');
+                document.getElementById('overlay').classList.remove('active');
+            });
+        });
+        // Mobile menu functionality
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            document.getElementById('tabs').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        });
+
+        document.getElementById('overlay').addEventListener('click', function() {
+            document.getElementById('tabs').classList.remove('active');
+            this.classList.remove('active');
+        });
+
+        // Element search functionality
+        document.getElementById('element-search').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const elementDivs = document.querySelectorAll('.element:not(.empty)');
+            
+            elementDivs.forEach(div => {
+                const name = div.getAttribute('data-name');
+                const symbol = div.getAttribute('data-symbol');
+                
+                if (name.includes(searchTerm) || symbol.includes(searchTerm)) {
+                    div.style.display = 'flex';
+                } else {
+                    div.style.display = 'none';
+                }
+            });
+        });
+
+        // Compound search functionality
+        document.getElementById('compound-search').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const compoundDivs = document.querySelectorAll('.compound-item');
+            
+            compoundDivs.forEach(div => {
+                const text = div.textContent.toLowerCase();
+                
+                if (text.includes(searchTerm)) {
+                    div.style.display = 'block';
+                } else {
+                    div.style.display = 'none';
+                }
+            });
+        });
+
+        // Compound item click functionality
+        document.querySelectorAll('.compound-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const formula = this.getAttribute('data-formula');
+                document.getElementById('compound-input').value = formula;
+                document.getElementById('molecule-input').value = formula;
+                
+                // Switch to molar mass tab
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.querySelector('[data-tab="molar-mass"]').classList.add('active');
+                document.getElementById('molar-mass-content').classList.add('active');
+                
+                addToHistory(`Selected compound: ${formula}`);
+            });
+        });
+
+        // Balance equation functionality
+        document.getElementById('balance-btn').addEventListener('click', () => {
+            const reactants = document.getElementById('reactants').value;
+            const products = document.getElementById('products').value;
+            
+            if (!reactants || !products) {
+                document.getElementById('reaction-result').innerHTML = '<p>Please enter both reactants and products</p>';
+                return;
+            }
+            
+            // Simulate balancing (in a real app, this would use a chemical equation balancer)
+            const resultDiv = document.getElementById('reaction-result');
+            resultDiv.innerHTML = `
+                <p>Balanced Equation:</p>
+                <p>2 ${reactants.split('+')[0].trim()} + ${reactants.split('+')[1] ? reactants.split('+')[1].trim() : ''} → 2 ${products.trim()}</p>
+                <p>Reaction type: Synthesis</p>
+                <p>Energy change: Exothermic (-196 kJ/mol)</p>
+            `;
+            
+            // Add animation
+            resultDiv.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                resultDiv.style.transform = 'scale(1)';
+            }, 100);
+            
+            addToHistory(`Balanced equation: ${reactants} → ${products}`);
+        });
+
+        // Calculate molar mass
+        document.getElementById('calculate-molar-mass').addEventListener('click', () => {
+            const compound = document.getElementById('compound-input').value;
+            
+            if (!compound) {
+                document.getElementById('molar-mass-result').innerHTML = '<p>Please enter a compound</p>';
+                return;
+            }
+            
+            // Simulate calculation (in a real app, this would parse the formula and calculate)
+            const molarMass = (Math.random() * 100 + 50).toFixed(2);
+            const resultDiv = document.getElementById('molar-mass-result');
+            resultDiv.innerHTML = `
+                <p>Molar mass of ${compound}: ${molarMass} g/mol</p>
+                <p>Composition:</p>
+                <ul>
+                    <li>Element 1: ${(molarMass * 0.6).toFixed(2)} g (60%)</li>
+                    <li>Element 2: ${(molarMass * 0.3).toFixed(2)} g (30%)</li>
+                    <li>Element 3: ${(molarMass * 0.1).toFixed(2)} g (10%)</li>
+                </ul>
+            `;
+            
+            // Add animation
+            resultDiv.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                resultDiv.style.transform = 'scale(1)';
+            }, 100);
+            
+            addToHistory(`Calculated molar mass for ${compound}: ${molarMass} g/mol`);
+        });
+
+        // Visualize molecule
+        document.getElementById('visualize-btn').addEventListener('click', () => {
+            const molecule = document.getElementById('molecule-input').value;
+            
+            if (!molecule) {
+                alert('Please enter a molecule formula');
+                return;
+            }
+            
+            // Simple visualization for demonstration
+            const visDiv = document.getElementById('molecule-vis');
+            if (molecule.toUpperCase() === 'H2O') {
+                visDiv.innerHTML = `
+                    <div class="atom" style="background-color: var(--nonmetal);">O</div>
+                    <div class="bond" style="transform: rotate(-45deg);"></div>
+                    <div class="atom" style="background-color: var(--nonmetal);">H</div>
+                    <div class="bond" style="transform: rotate(45deg);"></div>
+                    <div class="atom" style="background-color: var(--nonmetal);">H</div>
+                `;
+            } else if (molecule.toUpperCase() === 'CO2') {
+                visDiv.innerHTML = `
+                    <div class="atom" style="background-color: var(--nonmetal);">O</div>
+                    <div class="bond"></div>
+                    <div class="atom" style="background-color: var(--nonmetal);">C</div>
+                    <div class="bond"></div>
+                    <div class="atom" style="background-color: var(--nonmetal);">O</div>
+                `;
+            } else {
+                // Default visualization
+                visDiv.innerHTML = `
+                    <div class="atom" style="background-color: var(--nonmetal);">${molecule.charAt(0)}</div>
+                    <div class="bond"></div>
+                    <div class="atom" style="background-color: var(--halogen);">${molecule.charAt(1) || 'X'}</div>
+                `;
+            }
+            
+            addToHistory(`Visualized molecule: ${molecule}`);
+        });
+
+        // Calculate stoichiometry
+        document.getElementById('calculate-stoichiometry').addEventListener('click', () => {
+            const reactants = document.getElementById('stoich-reactants').value;
+            const products = document.getElementById('stoich-products').value;
+            const givenCompound = document.getElementById('given-compound').value;
+            const givenMass = document.getElementById('given-mass').value;
+            
+            if (!reactants || !products || !givenCompound || !givenMass) {
+                document.getElementById('stoichiometry-result').innerHTML = '<p>Please enter all values</p>';
+                return;
+            }
+            
+            // Simulate calculation
+            const resultDiv = document.getElementById('stoichiometry-result');
+            resultDiv.innerHTML = `
+                <p>Stoichiometry Results for ${givenMass}g of ${givenCompound}:</p>
+                <ul>
+                    <li>Product A: ${(givenMass * 1.5).toFixed(2)}g</li>
+                    <li>Product B: ${(givenMass * 0.8).toFixed(2)}g</li>
+                    <li>Moles of ${givenCompound}: ${(givenMass / 50).toFixed(2)} mol</li>
+                </ul>
+            `;
+            
+            // Add animation
+            resultDiv.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                resultDiv.style.transform = 'scale(1)';
+            }, 100);
+            
+            addToHistory(`Calculated stoichiometry for ${givenCompound}`);
+        });
+
+        // Calculate moles
+        document.getElementById('calculate-moles').addEventListener('click', () => {
+            const compound = document.getElementById('stoich-compound').value;
+            const mass = parseFloat(document.getElementById('stoich-mass').value);
+            
+            if (!compound || isNaN(mass)) {
+                document.getElementById('calculation-result').innerHTML = '<p>Please enter valid values</p>';
+                return;
+            }
+            
+            // Simulate calculation
+            const molarMass = (Math.random() * 100 + 50).toFixed(2);
+            const moles = (mass / molarMass).toFixed(4);
+            const resultDiv = document.getElementById('calculation-result');
+            resultDiv.innerHTML = `
+                <p>Molar mass of ${compound}: ${molarMass} g/mol</p>
+                <p>Moles in ${mass}g: ${moles} mol</p>
+                <p>Number of molecules: ${(moles * 6.022e23).toExponential(2)}</p>
+            `;
+            
+            // Add animation
+            resultDiv.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                resultDiv.style.transform = 'scale(1)';
+            }, 100);
+            
+            addToHistory(`Calculated moles for ${mass}g of ${compound}: ${moles} mol`);
+        });
+
+        // Add to history function
+        function addToHistory(text) {
+            const historyDiv = document.getElementById('history');
+            if (historyDiv.innerHTML.includes('will appear here')) {
+                historyDiv.innerHTML = '';
+            }
+            
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.textContent = text;
+            historyDiv.prepend(historyItem);
+            
+            // Limit to 10 history items
+            if (historyDiv.children.length > 10) {
+                historyDiv.removeChild(historyDiv.lastChild);
+            }
+        }
+
+        // Clear history
+        document.getElementById('clear-history').addEventListener('click', function() {
+            document.getElementById('history').innerHTML = '<p>Your calculation history will appear here</p>';
+        });
+
+        // Initialize the app
+        window.onload = function() {
+            // Simulate loading with splash screen
+            setTimeout(() => {
+                document.getElementById('splash-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('splash-screen').style.display = 'none';
+                    document.querySelector('.container').style.opacity = '1';
+                }, 500);
+            }, 2500);
+            
+            initPeriodicTable();
+            
+            // Set default element detail
+            showElementDetails(elements[0]);
+        };
+    </script>
+</body>
+</html>
